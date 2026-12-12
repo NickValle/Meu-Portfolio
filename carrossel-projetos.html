@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrossel de Projetos ✦</title>
+
+  <!-- fonte (opcional: se o projeto já tem outra fonte, pode remover) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       CARROSSEL DE PROJETOS — estilos
+       ============================================================ */
+
+    body {
+      margin: 0;
+      background: #1c1b21; /* fundo escuro só pro demo — pode remover no seu projeto */
+      font-family: "Nunito Sans", system-ui, sans-serif;
+      padding: 48px 0;
+    }
+
+    /* ---- marquee (o "trilho" que rola) ---- */
+    .marquee {
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      -webkit-touch-callout: none;
+    }
+
+    .marquee,
+    .marquee * {
+      touch-action: pan-y;
+    }
+
+    .marquee.dragging {
+      cursor: grabbing;
+    }
+
+    .marquee img {
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .marquee.dragging .gallery-card img {
+      transform: none;
+    }
+
+    .marquee-track,
+    .marquee-set {
+      will-change: transform;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 24px;
+    }
+
+    .marquee-set {
+      display: flex;
+      flex: none;
+      align-items: stretch;
+      gap: 24px;
+    }
+
+    /* ---- card do projeto ---- */
+    .gallery-card {
+      display: flex;
+      flex-direction: column;
+      flex: none;
+      width: clamp(330px, 34vw, 600px); /* tamanho do card: mínimo 330px, máximo 600px */
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: #26252e;
+    }
+
+    .gallery-card-image {
+      aspect-ratio: 16 / 10; /* proporção da imagem: largura/altura */
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .gallery-card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .5s;
+    }
+
+    .gallery-card-image img:hover {
+      transform: scale(1.05);
+    }
+
+    .gallery-card-content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .gallery-card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f4f2f5;
+    }
+
+    .gallery-card-desc {
+      margin: 0;
+      font-size: .78rem;
+      line-height: 1.4;
+      color: #9b97a5;
+      /* corta a descrição em no máximo 2 linhas */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ---- chips de tecnologia ---- */
+    .tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tech-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(28, 27, 33, .55);
+      padding: .3rem .65rem;
+      font-size: .68rem;
+      font-weight: 600;
+      color: #c9c6d4;
+    }
+
+    .tech-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--dot, #9b97a5); /* cor da bolinha */
+    }
+
+    /* bolinhas: uma cor por tecnologia */
+    .tech-dot-html { --dot: #e44d26; }
+    .tech-dot-css { --dot: #60a5fa; }
+    .tech-dot-js { --dot: #fee073; }
+    .tech-dot-react { --dot: #61dafb; }
+    .tech-dot-tailwind { --dot: #38bdf8; }
+
+    /* ---- botões ---- */
+    .card-actions {
+      display: flex;
+      width: 100%;
+      gap: 8px;
+      margin-top: auto; /* empurra os botões pro fim do card */
+      padding-top: 6px;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      border-radius: 999px;
+      padding: .55rem .9rem;
+      font-size: .72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform .2s, background-color .2s, border-color .2s, color .2s;
+    }
+
+    .card-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-btn-primary {
+      flex: 1; /* botão principal ocupa o espaço que sobra */
+      background: #f9a8c9;
+      color: #1c1b21;
+    }
+
+    .card-btn-primary:hover {
+      background: #f472b6;
+    }
+
+    .card-btn-ghost {
+      border: 1px solid rgba(255, 255, 255, .18);
+      color: #f4f2f5;
+    }
+
+    .card-btn-ghost:hover {
+      border-color: #fee073;
+      color: #fee073;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       CARROSSEL — copie daqui pra baixo
+       ============================================================ -->
+
+  <section>
+    <!-- data-speed: velocidade do carrossel (px por segundo) -->
+    <div class="marquee" data-speed="65" aria-label="Galeria de projetos">
+      <div class="marquee-track">
+        <div class="marquee-set">
+
+          <!-- ======= CARD 1 (copie este bloco pra adicionar mais cards) ======= -->
+          <figure class="gallery-card">
+            <div class="gallery-card-image">
+              <img src="https://picsum.photos/seed/proj1/600/800" alt="Doces da Lua" loading="lazy" draggable="false">
+            </div>
+            <figcaption class="gallery-card-content">
+              <h3 class="gallery-card-title">Doces da Lua</h3>
+              <p class="gallery-card-desc">Landing page de confeitaria com visual retrô e animações fofas.</p>
+              <div class="tech-chips">
+                <span class="tech-chip tech-dot-html">HTML</span>
+                <span class="tech-chip tech-dot-css">CSS</span>
+                <span class="tech-chip tech-dot-js">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a href="#" class="card-btn card-btn-primary">ver projeto</a>
+                <a href="#" class="card-btn card-btn-ghost" aria-label="GitHub de Doces da Lua">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.66.41.35.77 1.04.77 2.1v3.12c0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+                  </svg>
+                  GitHub
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+
+          <!-- ======= CARD 2 ======= -->
+          <figure class="gallery-card">
+            <div class="gallery-card-image">
+              <img src="https://picsum.photos/seed/proj2/600/800" alt="Pomodoro Pixel" loading="lazy" draggable="false">
+            </div>
+            <figcaption class="gallery-card-content">
+              <h3 class="gallery-card-title">Pomodoro Pixel</h3>
+              <p class="gallery-card-desc">Timer de foco com sons relaxantes e tema claro/escuro.</p>
+              <div class="tech-chips">
+                <span class="tech-chip tech-dot-html">HTML</span>
+                <span class="tech-chip tech-dot-css">CSS</span>
+                <span class="tech-chip tech-dot-js">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a href="#" class="card-btn card-btn-primary">ver projeto</a>
+                <a href="#" class="card-btn card-btn-ghost" aria-label="GitHub de Pomodoro Pixel">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.66.41.35.77 1.04.77 2.1v3.12c0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+                  </svg>
+                  GitHub
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+
+          <!-- ======= CARD 3 ======= -->
+          <figure class="gallery-card">
+            <div class="gallery-card-image">
+              <img src="https://picsum.photos/seed/proj3/600/800" alt="Galeria de Memes" loading="lazy" draggable="false">
+            </div>
+            <figcaption class="gallery-card-content">
+              <h3 class="gallery-card-title">Galeria de Memes</h3>
+              <p class="gallery-card-desc">Galeria responsiva com filtros, busca e modo aleatório.</p>
+              <div class="tech-chips">
+                <span class="tech-chip tech-dot-react">React</span>
+                <span class="tech-chip tech-dot-css">CSS</span>
+                <span class="tech-chip tech-dot-js">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a href="#" class="card-btn card-btn-primary">ver projeto</a>
+                <a href="#" class="card-btn card-btn-ghost" aria-label="GitHub de Galeria de Memes">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.66.41.35.77 1.04.77 2.1v3.12c0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+                  </svg>
+                  GitHub
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+
+          <!-- ======= CARD 4 ======= -->
+          <figure class="gallery-card">
+            <div class="gallery-card-image">
+              <img src="https://picsum.photos/seed/proj4/600/800" alt="Agenda Lunar" loading="lazy" draggable="false">
+            </div>
+            <figcaption class="gallery-card-content">
+              <h3 class="gallery-card-title">Agenda Lunar</h3>
+              <p class="gallery-card-desc">Planejador semanal com arrastar e soltar e persistência local.</p>
+              <div class="tech-chips">
+                <span class="tech-chip tech-dot-react">React</span>
+                <span class="tech-chip tech-dot-css">CSS</span>
+                <span class="tech-chip tech-dot-js">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a href="#" class="card-btn card-btn-primary">ver projeto</a>
+                <a href="#" class="card-btn card-btn-ghost" aria-label="GitHub de Agenda Lunar">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.66.41.35.77 1.04.77 2.1v3.12c0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+                  </svg>
+                  GitHub
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CARROSSEL — copie até aqui
+       ============================================================ -->
+
+  <script>
+    function initMarquee(viewport) {
+      const track = viewport.querySelector('.marquee-track');
+      const set = track.querySelector('.marquee-set');
+      const speed = parseFloat(viewport.dataset.speed || '50');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!set || set.offsetWidth <= 0) { requestAnimationFrame(() => initMarquee(viewport)); return; }
+
+      // duplica os cards até encher a tela (pra rolagem ser infinita)
+      function fillSets() {
+        while (track.scrollWidth < viewport.clientWidth * 3) {
+          track.appendChild(set.cloneNode(true));
+        }
+      }
+      fillSets();
+      window.addEventListener('resize', fillSets);
+
+      let offset = 0;
+      let inertia = 0;
+      let raf = null;
+      let last = performance.now();
+
+      const apply = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
+      const setWidth = () => set.offsetWidth;
+      const wrap = () => { const w = setWidth(); offset = ((offset % w) + w) % w; };
+
+      function tick(now) {
+        const dt = Math.min((now - last) / 1000, .1);
+        last = now;
+        if (Math.abs(inertia) > 6) {
+          offset += inertia * dt;
+          inertia *= Math.exp(-4 * dt);
+        } else {
+          inertia = 0;
+          // pausa quando o mouse está em cima (classe .paused)
+          if (!reduced && !viewport.classList.contains('paused')) offset += speed * dt;
+        }
+        wrap();
+        apply();
+        raf = requestAnimationFrame(tick);
+      }
+
+
+      let dragging = false, startX = 0, startOffset = 0, lastX = 0, lastT = 0;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a')) return; // clicou num link? não arrasta
+        dragging = true;
+        startX = lastX = e.clientX;
+        startOffset = offset;
+        lastT = performance.now();
+        inertia = 0;
+        if (raf) { cancelAnimationFrame(raf); raf = null; }
+        viewport.classList.add('dragging');
+        viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dt = now - lastT;
+        if (dt > 0) inertia = -((e.clientX - lastX) / dt) * 1000;
+        lastX = e.clientX;
+        lastT = now;
+        offset = startOffset - (e.clientX - startX);
+        wrap();
+        apply();
+      });
+
+      const stopDragging = () => {
+        if (!dragging) return;
+        dragging = false;
+        viewport.classList.remove('dragging');
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      };
+      viewport.addEventListener('pointerup', stopDragging);
+      viewport.addEventListener('pointercancel', stopDragging);
+
+      viewport.addEventListener('pointerenter', () => viewport.classList.add('paused'));
+      viewport.addEventListener('pointerleave', () => viewport.classList.remove('paused'));
+
+      apply();
+      if (!reduced) raf = requestAnimationFrame(tick);
+    }
+
+    document.querySelectorAll('.marquee').forEach(initMarquee);
+  </script>
+</body>
+
+</html>
